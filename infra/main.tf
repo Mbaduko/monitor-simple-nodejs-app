@@ -6,6 +6,7 @@ locals {
   name              = "${var.project_name}-${var.environment}"
   my_ip_cidr        = "${chomp(data.http.my_ip.response_body)}/32"
   ssh_allowed_cidrs = coalesce(var.ssh_allowed_cidrs, [local.my_ip_cidr])
+  prom_allowed_cidr = coalesce(var.prometheus_allowed_cidrs, [local.my_ip_cidr])
   private_key_path  = pathexpand("${var.ssh_key_dir}/${local.name}.pem")
 }
 
@@ -20,12 +21,13 @@ module "network" {
 module "compute" {
   source = "./modules/compute"
 
-  name              = local.name
-  vpc_id            = module.network.vpc_id
-  subnet_id         = module.network.public_subnet_id
-  instance_type     = var.instance_type
-  ssh_allowed_cidrs = local.ssh_allowed_cidrs
-  app_port          = var.app_port
+  name                     = local.name
+  vpc_id                   = module.network.vpc_id
+  subnet_id                = module.network.public_subnet_id
+  instance_type            = var.instance_type
+  ssh_allowed_cidrs        = local.ssh_allowed_cidrs
+  prometheus_port          = var.prometheus_port
+  prometheus_allowed_cidrs = local.prom_allowed_cidr
 }
 
 resource "local_sensitive_file" "private_key" {

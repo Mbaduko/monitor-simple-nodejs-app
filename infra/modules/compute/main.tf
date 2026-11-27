@@ -25,11 +25,11 @@ resource "aws_security_group" "this" {
   }
 
   ingress {
-    description = "App"
-    from_port   = var.app_port
-    to_port     = var.app_port
+    description = "Prometheus UI"
+    from_port   = var.prometheus_port
+    to_port     = var.prometheus_port
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.prometheus_allowed_cidrs
   }
 
   egress {
@@ -50,6 +50,11 @@ resource "aws_instance" "this" {
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [aws_security_group.this.id]
   key_name               = aws_key_pair.this.key_name
+
+  # Require IMDSv2 (session tokens) for the instance metadata service
+  metadata_options {
+    http_tokens = "required"
+  }
 
   tags = {
     Name = "${var.name}-ec2"

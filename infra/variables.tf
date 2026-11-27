@@ -46,8 +46,14 @@ variable "ssh_key_dir" {
   default     = "~/.ssh"
 }
 
-variable "app_port" {
-  description = "Port the Node.js app listens on"
+variable "prometheus_port" {
+  description = "Port the Prometheus UI listens on"
   type        = number
-  default     = 3000
+  default     = 9090
+}
+
+variable "prometheus_allowed_cidrs" {
+  description = "CIDR blocks allowed to reach the Prometheus UI (defaults to this PC's public IP)"
+  type        = list(string)
+  default     = null
 }
