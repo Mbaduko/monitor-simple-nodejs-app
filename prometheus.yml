@@ -16,7 +16,7 @@ scrape_configs:
             values:
               - pipeline-jenkins
     relabel_configs:
-      - source_labels: [__meta_ec2_public_ipv4]
+      - source_labels: [__meta_ec2_public_ip]
         target_label: __address__
         regex: (.*)
         replacement: "${1}:80"
