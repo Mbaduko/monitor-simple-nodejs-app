@@ -8,13 +8,32 @@ scrape_configs:
   - job_name: app
     metrics_path: /metrics
     scheme: http
-    static_configs:
-      - targets:
-          - '$APP_ADDRESS:80'
+    ec2_sd_configs:
+      - region: eu-west-1
+        port: 80
+        filters:
+          - name: tag:Role
+            values:
+              - pipeline-jenkins
+    relabel_configs:
+      - source_labels: [__meta_ec2_public_ipv4]
+        target_label: __address__
+        regex: (.+)
+        replacement: "${1}:80"
+    
 
   - job_name: infrastructure
     metrics_path: /metrics
     scheme: http
-    static_configs:
-      - targets:
-          - '$APP_ADDRESS:9180'
+    ec2_sd_configs:
+      - region: eu-west-1
+        port: 9100
+        filters:
+          - name: tag:Role
+            values:
+              - pipeline-jenkins
+    relabel_configs:
+      - source_labels: [__meta_ec2_public_ipv4]
+        target_label: __address__
+        regex: (*+)
+        replacement: "${1}:9100"
