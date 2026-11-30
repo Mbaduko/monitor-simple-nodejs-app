@@ -18,7 +18,7 @@ scrape_configs:
     relabel_configs:
       - source_labels: [__meta_ec2_public_ipv4]
         target_label: __address__
-        regex: (.+)
+        regex: (.*)
         replacement: "${1}:80"
     
 
@@ -35,5 +35,5 @@ scrape_configs:
     relabel_configs:
       - source_labels: [__meta_ec2_public_ipv4]
         target_label: __address__
-        regex: (*+)
+        regex: (.*)
         replacement: "${1}:9100"

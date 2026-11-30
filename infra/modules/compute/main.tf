@@ -56,6 +56,8 @@ resource "aws_instance" "this" {
     http_tokens = "required"
   }
 
+  user_data_replace_on_change = true
+
   user_data = <<-EOF
     #!/bin/bash
     set -e
@@ -64,11 +66,32 @@ resource "aws_instance" "this" {
     sudo systemctl enable docker
     sudo systemctl start docker
     sudo usermod -aG docker ec2-user
-    sudo curl -L "https://github.com/docker/compose/releases/download/v2.0.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    sudo chmod +x /usr/local/bin/docker-compose
 
+    mkdir -p /usr/local/lib/docker/cli-plugins
+
+    ARCH=$(uname -m)
+
+    case "$ARCH" in
+      x86_64)
+        COMPOSE_ARCH="x86_64"
+        ;;
+      aarch64)
+        COMPOSE_ARCH="aarch64"
+        ;;
+      *)
+        echo "Unsupported architecture: $ARCH"
+        exit 1
+        ;;
+    esac
+
+    curl -fSL \
+      "https://github.com/docker/compose/releases/download/v5.6.0/docker-compose-linux-$COMPOSE_ARCH" \
+      -o /usr/local/lib/docker/cli-plugins/docker-compose
+
+    chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+    docker compose version
     su - ec2-user -c '
-
       mkdir -p /home/ec2-user/monitor
       cd /home/ec2-user/monitor &&
       git clone https://github.com/Mbaduko/monitor-simple-nodejs-app.git &&
