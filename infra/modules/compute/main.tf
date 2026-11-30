@@ -49,6 +49,7 @@ resource "aws_instance" "this" {
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [aws_security_group.this.id]
   key_name               = aws_key_pair.this.key_name
+  iam_instance_profile          = aws_iam_instance_profile.this.name
 
   # Require IMDSv2 (session tokens) for the instance metadata service
   metadata_options {
@@ -92,4 +93,9 @@ resource "aws_iam_role" "this" {
 resource "aws_iam_role_policy_attachment" "this" {
   role       = aws_iam_role.this.name
   policy_arn = aws_iam_policy.this.arn
+}
+
+resource "aws_iam_instance_profile" "this" {
+  name = "${var.name}-instance-profile"
+  role = aws_iam_role.this.name
 }
