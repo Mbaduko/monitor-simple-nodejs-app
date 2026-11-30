@@ -56,6 +56,27 @@ resource "aws_instance" "this" {
     http_tokens = "required"
   }
 
+  user_data = <<-EOF
+    #!/bin/bash
+    set -e
+    sudo dnf update -y
+    sudo dnf install -y docker git
+    sudo systemctl enable docker
+    sudo systemctl start docker
+    sudo usermod -aG docker ec2-user
+    sudo curl -L "https://github.com/docker/compose/releases/download/v2.0.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+    sudo chmod +x /usr/local/bin/docker-compose
+
+    su - ec2-user -c '
+
+      mkdir -p /home/ec2-user/monitor
+      cd /home/ec2-user/monitor &&
+      git clone https://github.com/Mbaduko/monitor-simple-nodejs-app.git &&
+      cd monitor-simple-nodejs-app &&
+      docker-compose up -d
+    '
+  EOF
+
   tags = {
     Name = "${var.name}-ec2"
   }
