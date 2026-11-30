@@ -43,7 +43,6 @@ resource "aws_security_group" "this" {
     Name = "${var.name}-sg"
   }
 }
-
 resource "aws_instance" "this" {
   ami                    = data.aws_ssm_parameter.ami.insecure_value
   instance_type          = var.instance_type
@@ -59,4 +58,38 @@ resource "aws_instance" "this" {
   tags = {
     Name = "${var.name}-ec2"
   }
+}
+
+data "aws_iam_policy_document" "this" {
+  statement {
+    actions   = ["ec2:DescribeInstances", "ec2:DescribeTags"]
+    effect    = "Allow"
+    resources = ["*"]
+  }
+}
+
+data "aws_iam_policy_document" "assume_role" {
+  statement {
+    actions   = ["sts:AssumeRole"]
+    effect    = "Allow"
+    principals {
+      type        = "Service"
+      identifiers = ["ec2.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_policy" "this" {
+  name   = "${var.name}-policy"
+  policy = data.aws_iam_policy_document.this.json
+}
+
+resource "aws_iam_role" "this" {
+  name               = "${var.name}-role"
+  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+}
+
+resource "aws_iam_role_policy_attachment" "this" {
+  role       = aws_iam_role.this.name
+  policy_arn = aws_iam_policy.this.arn
 }
