@@ -9,7 +9,7 @@ services:
       - prometheus_data:/prometheus
 
   grafana:
-    image: grafana/grafana-enterprise
+    image: grafana/grafana
     container_name: grafana
     restart: unless-stopped
     ports:
