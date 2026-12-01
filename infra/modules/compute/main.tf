@@ -25,14 +25,6 @@ resource "aws_security_group" "this" {
   }
 
   ingress {
-    description = "Prometheus UI"
-    from_port   = var.prometheus_port
-    to_port     = var.prometheus_port
-    protocol    = "tcp"
-    cidr_blocks = var.prometheus_allowed_cidrs
-  }
-
-  ingress {
     description = "Grafana UI"
     from_port = var.grafana_port
     to_port = var.grafana_port

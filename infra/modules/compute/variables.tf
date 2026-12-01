@@ -29,18 +29,6 @@ variable "ssh_allowed_cidrs" {
   description = "CIDR blocks allowed to SSH into the instance"
   type        = list(string)
 }
-
-variable "prometheus_port" {
-  description = "Port the Prometheus UI listens on"
-  type        = number
-  default     = 9090
-}
-
-variable "prometheus_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach the Prometheus UI"
-  type        = list(string)
-}
-
 variable "grafana_port" {
   description = "PORT the Grafana UI listens on"
   type = number

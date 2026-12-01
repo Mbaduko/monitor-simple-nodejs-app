@@ -46,18 +46,6 @@ variable "ssh_key_dir" {
   default     = "~/.ssh"
 }
 
-variable "prometheus_port" {
-  description = "Port the Prometheus UI listens on"
-  type        = number
-  default     = 9090
-}
-
-variable "prometheus_allowed_cidrs" {
-  description = "CIDR blocks allowed to reach the Prometheus UI (defaults to this PC's public IP)"
-  type        = list(string)
-  default     = null
-}
-
 variable "grafana_port" {
   description = "PORT the Grafana UI listens on"
   type        = number
