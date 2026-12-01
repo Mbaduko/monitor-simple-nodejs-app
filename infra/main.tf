@@ -30,7 +30,7 @@ module "compute" {
   ssh_allowed_cidrs        = local.ssh_allowed_cidrs
   prometheus_port          = var.prometheus_port
   prometheus_allowed_cidrs = local.prom_allowed_cidr
-  grafana_allowed_cidrs = local.graf_allowd_cidr
+  grafana_allowed_cidrs    = local.graf_allowd_cidr
 }
 
 resource "local_sensitive_file" "private_key" {
