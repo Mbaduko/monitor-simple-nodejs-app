@@ -18,6 +18,11 @@ output "prometheus_url" {
   value       = "http://${module.compute.public_ip}:${var.prometheus_port}"
 }
 
+output "grafana_url" {
+  description = "URL of the Grafana UI"
+  value = "http://${module.compute.public_ip}:${var.grafana_port}"
+}
+
 output "ssh_command" {
   description = "Command to SSH into the instance"
   value       = "ssh -i ${local.private_key_path} ec2-user@${module.compute.public_ip}"
