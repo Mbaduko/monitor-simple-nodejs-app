@@ -40,3 +40,14 @@ variable "prometheus_allowed_cidrs" {
   description = "CIDR blocks allowed to reach the Prometheus UI"
   type        = list(string)
 }
+
+variable "grafana_port" {
+  description = "PORT the Grafana UI listens on"
+  type = number
+  default = 3000
+}
+
+variable "grafana_allowed_cidrs" {
+  description = "CIDR blocks allowed to reach the Grafana UI"
+  type = list(string)
+}

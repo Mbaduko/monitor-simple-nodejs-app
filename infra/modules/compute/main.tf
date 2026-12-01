@@ -32,6 +32,14 @@ resource "aws_security_group" "this" {
     cidr_blocks = var.prometheus_allowed_cidrs
   }
 
+  ingress = {
+    description = "Grafana UI"
+    from_port = var.grafana_port
+    to_port = var.grafana_port
+    protocol = "tcp"
+    cidr_blocks = var.grafana_allowed_cidrs
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
