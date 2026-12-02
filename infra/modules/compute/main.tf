@@ -2,6 +2,10 @@ data "aws_ssm_parameter" "ami" {
   name = var.ami_ssm_parameter
 }
 
+data "aws_region" "current" {}
+
+data "aws_caller_identity" "current" {}
+
 resource "tls_private_key" "this" {
   algorithm = "ED25519"
 }
@@ -110,6 +114,13 @@ data "aws_iam_policy_document" "this" {
     actions   = ["ec2:DescribeInstances", "ec2:DescribeTags"]
     effect    = "Allow"
     resources = ["*"]
+  }
+
+  statement {
+    sid       = "CloudWatchLogs"
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"]
+    effect    = "Allow"
+    resources = ["arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/${var.name}/*"]
   }
 }
 
