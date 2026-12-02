@@ -37,3 +37,6 @@ npm-debug.log*
 
 # Real backend config (see infra/backend.tf.example)
 infra/backend.tf
+
+# Local load/health-check script
+hit-health.sh
