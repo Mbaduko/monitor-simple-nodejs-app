@@ -11,6 +11,18 @@ resource "aws_cloudwatch_log_group" "docker" {
   retention_in_days = var.log_retention_days
 }
 
+locals {
+  docker_daemon_config = jsonencode({
+    "log-driver" = "awslogs"
+    "log-opts" = {
+      "awslogs-region" = data.aws_region.current.region
+      "awslogs-group"  = aws_cloudwatch_log_group.docker.name
+      "tag"            = "{{.Name}}"
+      "mode"           = "non-blocking"
+    }
+  })
+}
+
 resource "tls_private_key" "this" {
   algorithm = "ED25519"
 }
@@ -72,6 +84,13 @@ resource "aws_instance" "this" {
     set -e
     sudo dnf update -y
     sudo dnf install -y docker git
+
+    # Send container logs to CloudWatch (must exist before docker starts)
+    mkdir -p /etc/docker
+    cat > /etc/docker/daemon.json <<'DOCKERCONFIG'
+    ${local.docker_daemon_config}
+    DOCKERCONFIG
+
     sudo systemctl enable docker
     sudo systemctl start docker
     sudo usermod -aG docker ec2-user
@@ -111,6 +130,14 @@ resource "aws_instance" "this" {
 
   tags = {
     Name = "${var.name}-ec2"
+  }
+
+  # Logs permission must be in place before docker starts shipping logs
+  depends_on = [aws_iam_role_policy_attachment.this]
+
+  # Don't replace the running instance (and its docker volumes) on user_data changes
+  lifecycle {
+    ignore_changes = [user_data]
   }
 }
 
