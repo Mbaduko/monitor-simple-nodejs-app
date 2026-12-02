@@ -13,3 +13,8 @@ output "private_key_openssh" {
   value       = tls_private_key.this.private_key_openssh
   sensitive   = true
 }
+
+output "docker_log_group_name" {
+  description = "CloudWatch log group receiving container logs"
+  value       = aws_cloudwatch_log_group.docker.name
+}

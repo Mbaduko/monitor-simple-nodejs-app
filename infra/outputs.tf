@@ -22,3 +22,8 @@ output "ssh_command" {
   description = "Command to SSH into the instance"
   value       = "ssh -i ${local.private_key_path} ec2-user@${module.compute.public_ip}"
 }
+
+output "docker_log_group_name" {
+  description = "CloudWatch log group receiving container logs"
+  value       = module.compute.docker_log_group_name
+}

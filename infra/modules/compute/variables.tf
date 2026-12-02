@@ -39,3 +39,9 @@ variable "grafana_allowed_cidrs" {
   description = "CIDR blocks allowed to reach the Grafana UI"
   type = list(string)
 }
+
+variable "log_retention_days" {
+  description = "Days to keep container logs in CloudWatch"
+  type        = number
+  default     = 7
+}

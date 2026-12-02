@@ -6,6 +6,11 @@ data "aws_region" "current" {}
 
 data "aws_caller_identity" "current" {}
 
+resource "aws_cloudwatch_log_group" "docker" {
+  name              = "/${var.name}/docker"
+  retention_in_days = var.log_retention_days
+}
+
 resource "tls_private_key" "this" {
   algorithm = "ED25519"
 }
