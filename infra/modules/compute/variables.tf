@@ -40,6 +40,17 @@ variable "grafana_allowed_cidrs" {
   type = list(string)
 }
 
+variable "prometheus_port" {
+  description = "PORT the Prometheus UI listens on"
+  type        = number
+  default     = 9090
+}
+
+variable "prometheus_allowed_cidrs" {
+  description = "CIDR blocks allowed to reach the Prometheus UI"
+  type        = list(string)
+}
+
 variable "log_retention_days" {
   description = "Days to keep container logs in CloudWatch"
   type        = number

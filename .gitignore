@@ -40,3 +40,4 @@ infra/backend.tf
 
 # Local load/health-check script
 hit-health.sh
+hit-random.sh
