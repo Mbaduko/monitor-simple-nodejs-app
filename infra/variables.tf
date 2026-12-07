@@ -69,3 +69,27 @@ variable "prometheus_allowed_cidrs" {
   type        = list(string)
   default     = null
 }
+
+variable "jaeger_port" {
+  description = "PORT the Jaeger UI listens on"
+  type        = number
+  default     = 16686
+}
+
+variable "jaeger_allowed_cidrs" {
+  description = "CIDR blocks allowed to reach the Jaeger UI"
+  type        = list(string)
+  default     = null
+}
+
+variable "loki_port" {
+  description = "PORT Loki listens on (API + OTLP logs)"
+  type        = number
+  default     = 3100
+}
+
+variable "otel_source_cidrs" {
+  description = "CIDR blocks of the instrumented app servers allowed to push OTLP traces and logs"
+  type        = list(string)
+  default     = ["54.74.144.197/32"]
+}

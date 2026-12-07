@@ -61,6 +61,30 @@ resource "aws_security_group" "this" {
     cidr_blocks = var.prometheus_allowed_cidrs
   }
 
+  ingress {
+    description = "Jaeger UI"
+    from_port   = var.jaeger_port
+    to_port     = var.jaeger_port
+    protocol    = "tcp"
+    cidr_blocks = var.jaeger_allowed_cidrs
+  }
+
+  ingress {
+    description = "Jaeger OTLP traces (gRPC 4317, HTTP 4318) from app"
+    from_port   = 4317
+    to_port     = 4318
+    protocol    = "tcp"
+    cidr_blocks = var.otel_source_cidrs
+  }
+
+  ingress {
+    description = "Loki OTLP logs from app"
+    from_port   = var.loki_port
+    to_port     = var.loki_port
+    protocol    = "tcp"
+    cidr_blocks = var.otel_source_cidrs
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -132,6 +156,7 @@ resource "aws_instance" "this" {
       cd /home/ec2-user/monitor &&
       git clone https://github.com/Mbaduko/monitor-simple-nodejs-app.git &&
       cd monitor-simple-nodejs-app &&
+      git switch feat/loki-jaeger
       docker-compose up -d
     '
   EOF

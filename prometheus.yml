@@ -4,36 +4,12 @@ global:
   scrape_interval: 10s
   scrape_timeout: 8s
 
-scrape_configs:
-  - job_name: app
-    metrics_path: /metrics
-    scheme: http
-    ec2_sd_configs:
-      - region: eu-west-1
-        port: 80
-        filters:
-          - name: tag:Role
-            values:
-              - pipeline-jenkins
-    relabel_configs:
-      - source_labels: [__meta_ec2_public_ip]
-        target_label: __address__
-        regex: (.*)
-        replacement: "${1}:80"
-    
-
-  - job_name: infrastructure
-    metrics_path: /metrics
-    scheme: http
-    ec2_sd_configs:
-      - region: eu-west-1
-        port: 9100
-        filters:
-          - name: tag:Role
-            values:
-              - pipeline-jenkins
-    relabel_configs:
-      - source_labels: [__meta_ec2_public_ip]
-        target_label: __address__
-        regex: (.*)
-        replacement: "${1}:9100"
+otlp:
+  promote_resource_attributes:
+    - service.name
+    - service.instance.id
+    - service.service.version
+    - deployment.environment.name
+storage:
+  tsdb:
+    out_of_order_time_window: 30m
