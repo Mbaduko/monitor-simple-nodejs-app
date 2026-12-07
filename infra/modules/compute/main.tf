@@ -47,9 +47,9 @@ resource "aws_security_group" "this" {
 
   ingress {
     description = "Grafana UI"
-    from_port = var.grafana_port
-    to_port = var.grafana_port
-    protocol = "tcp"
+    from_port   = var.grafana_port
+    to_port     = var.grafana_port
+    protocol    = "tcp"
     cidr_blocks = var.grafana_allowed_cidrs
   }
 
@@ -78,7 +78,7 @@ resource "aws_instance" "this" {
   subnet_id              = var.subnet_id
   vpc_security_group_ids = [aws_security_group.this.id]
   key_name               = aws_key_pair.this.key_name
-  iam_instance_profile          = aws_iam_instance_profile.this.name
+  iam_instance_profile   = aws_iam_instance_profile.this.name
 
   # Require IMDSv2 (session tokens) for the instance metadata service
   metadata_options {
@@ -143,9 +143,9 @@ resource "aws_instance" "this" {
   # Logs permission must be in place before docker starts shipping logs
   depends_on = [aws_iam_role_policy_attachment.this]
 
-  # Don't replace the running instance (and its docker volumes) on user_data changes
+  # Don't replace the running instance (and its docker volumes) on user_data or new AMI releases
   lifecycle {
-    ignore_changes = [user_data]
+    ignore_changes = [user_data, ami]
   }
 }
 
@@ -166,8 +166,8 @@ data "aws_iam_policy_document" "this" {
 
 data "aws_iam_policy_document" "assume_role" {
   statement {
-    actions   = ["sts:AssumeRole"]
-    effect    = "Allow"
+    actions = ["sts:AssumeRole"]
+    effect  = "Allow"
     principals {
       type        = "Service"
       identifiers = ["ec2.amazonaws.com"]
@@ -193,4 +193,13 @@ resource "aws_iam_role_policy_attachment" "this" {
 resource "aws_iam_instance_profile" "this" {
   name = "${var.name}-instance-profile"
   role = aws_iam_role.this.name
+}
+
+resource "aws_eip" "this" {
+  instance = aws_instance.this.id
+  domain   = "vpc"
+
+  tags = {
+    Name = "${var.name}-eip"
+  }
 }

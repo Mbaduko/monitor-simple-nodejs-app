@@ -31,13 +31,13 @@ variable "ssh_allowed_cidrs" {
 }
 variable "grafana_port" {
   description = "PORT the Grafana UI listens on"
-  type = number
-  default = 3000
+  type        = number
+  default     = 3000
 }
 
 variable "grafana_allowed_cidrs" {
   description = "CIDR blocks allowed to reach the Grafana UI"
-  type = list(string)
+  type        = list(string)
 }
 
 variable "prometheus_port" {
