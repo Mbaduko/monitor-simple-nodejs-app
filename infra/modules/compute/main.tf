@@ -157,7 +157,7 @@ resource "aws_instance" "this" {
       git clone https://github.com/Mbaduko/monitor-simple-nodejs-app.git &&
       cd monitor-simple-nodejs-app &&
       git switch feat/loki-jaeger
-      docker-compose up -d
+      docker compose up -d
     '
   EOF
 

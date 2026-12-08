@@ -10,6 +10,8 @@ locals {
   graf_allowd_cidr    = coalesce(var.grafana_allowed_cidrs, [local.my_ip_cidr])
   prom_allowed_cidr   = coalesce(var.prometheus_allowed_cidrs, [local.my_ip_cidr])
   jaeger_allowed_cidr = coalesce(var.jaeger_allowed_cidrs, [local.my_ip_cidr])
+  # App servers + this PC (temporary, for sending test telemetry)
+  otel_source_cidrs = distinct(concat(var.otel_source_cidrs, [local.my_ip_cidr]))
 }
 
 module "network" {
@@ -34,7 +36,7 @@ module "compute" {
   jaeger_port              = var.jaeger_port
   jaeger_allowed_cidrs     = local.jaeger_allowed_cidr
   loki_port                = var.loki_port
-  otel_source_cidrs        = var.otel_source_cidrs
+  otel_source_cidrs        = local.otel_source_cidrs
 }
 
 resource "local_sensitive_file" "private_key" {
