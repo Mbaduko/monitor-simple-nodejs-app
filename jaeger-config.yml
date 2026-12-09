@@ -4,8 +4,8 @@ extensions:
       permanent_storage:
         badger:
           directories:
-            keys: /var/lib/jaeger/keys
-            values: /var/lib/jaeger/values
+            keys: /badger/keys
+            values: /badger/values
           ephemeral: false
           ttl:
             spans: 168h
@@ -35,10 +35,10 @@ service:
     - jaeger_storage
     - jaeger_query
     - healthcheckv2
-  pipeline:
+  pipelines:
     traces:
       receivers:
         - otlp
-      processors:
+      processors: []
       exporters:
         - jaeger_storage_exporter
