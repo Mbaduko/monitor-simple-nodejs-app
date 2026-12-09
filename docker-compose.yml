@@ -36,6 +36,7 @@ services:
     image: jaegertracing/jaeger:2.23.0
     container_name: jaeger
     restart: unless-stopped
+    user: "0"
     ports:
       - 16686:16686
       - 4318:4318
