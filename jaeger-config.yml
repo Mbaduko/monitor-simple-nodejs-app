@@ -6,14 +6,39 @@ extensions:
           directories:
             keys: /var/lib/jaeger/keys
             values: /var/lib/jaeger/values
-          ephemural: false
+          ephemeral: false
           ttl:
             spans: 168h
   jaeger_query:
     storage:
       traces: permanent_storage
-    htttp:
+    http:
       endpoint: "0.0.0.0:16686"
-  healtcheckv2:
-    htttp:
+  healthcheckv2:
+    use_v2: true
+    http:
 
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: "0.0.0.0:4318"
+
+processors:
+
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: permanent_storage
+
+service:
+  extensions:
+    - jaeger_storage
+    - jaeger_query
+    - healthcheckv2
+  pipeline:
+    traces:
+      receivers:
+        - otlp
+      processors:
+      exporters:
+        - jaeger_storage_exporter
