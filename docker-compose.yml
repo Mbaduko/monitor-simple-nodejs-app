@@ -33,7 +33,7 @@ services:
       - loki_data:/loki
 
   jaeger:
-    image: jaegertracing/jaeger:2.23.0
+    image: jaegertracing/jaeger:2.20.0
     container_name: jaeger
     restart: unless-stopped
     user: "0"
